@@ -109,7 +109,7 @@ The Dockerfile uses several techniques to minimize the image size:
 
 ## 🏷️ Image Tags and Publishing
 
-Every push to `main` runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml), which:
+Every push to `main`, and a weekly scheduled run (Mondays 04:00 UTC), runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml). The weekly run pulls the latest Java 21 base image so security fixes reach the published tags without waiting for a code change. Each run:
 
 1. Builds the image and runs [`tests/smoke.sh`](tests/smoke.sh) (a one-sample test plan plus HTML report).
 2. Builds `linux/amd64` and `linux/arm64` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
