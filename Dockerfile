@@ -43,8 +43,10 @@ RUN chmod +x /jmeter-plugin-install.sh /cleanup.sh \
     && rm -rf ${JMETER_HOME}/printable_docs \
     # Remove temporary files and caches
     && rm -rf /tmp/* /var/cache/apk/* \
-    # Group 0 gets owner permissions so JMETER_PLUGINS can install at runtime under any UID
-    && chmod -R g=u ${JMETER_HOME}
+    # Group 0 gets owner permissions, and the plugin folders are writable by any UID,
+    # so JMETER_PLUGINS can install at runtime under --user "$(id -u):$(id -g)" too
+    && chmod -R g=u ${JMETER_HOME} \
+    && chmod a+w ${JMETER_HOME}/lib ${JMETER_HOME}/lib/ext
 
 # Start with a clean Alpine base for the final image
 # This base image supports multiple architectures including amd64 and arm64
