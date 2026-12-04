@@ -50,4 +50,4 @@ kubectl apply -k kubernetes/
 - **Image tag:** change `newTag` in `kustomization.yaml`, for example to `5.6.3`.
 - **Resources:** each worker requests 250m CPU and 512Mi memory, with a 1Gi limit. Raise these for heavier tests.
 
-RMI SSL is disabled because the traffic stays inside the cluster. If your cluster is shared, restrict traffic to the `jmeter-workers` pods with a NetworkPolicy.
+RMI SSL is disabled because the traffic stays inside the cluster. The `jmeter-workers` NetworkPolicy only admits pods labelled `app: jmeter-controller` on ports 1099 and 50000; it is enforced only if your CNI supports NetworkPolicy (Calico, Cilium, kindnet in kind 0.24+).
