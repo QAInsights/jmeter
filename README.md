@@ -12,7 +12,7 @@ This repository contains a Dockerfile for a lightweight Apache JMeter image. The
 ## ✨ Features
 
 - Based on the small and secure Alpine Linux image.
-- Leverages `bellsoft/liberica-openjre-alpine:21` - Liberica JRE 21 LTS is free and 100% open-source Progressive Java Runtime for modern Java deployments. 
+- Leverages `bellsoft/liberica-openjre-alpine-musl:21` - Liberica JRE 21 LTS is free and 100% open-source Progressive Java Runtime for modern Java deployments. 
 - Includes the Apache JMeter for load testing.
 - Includes a script for installing JMeter plugins.
 - Secured, it will run as `jmeter` - non-root.

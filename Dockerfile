@@ -4,10 +4,11 @@ ARG TARGETARCH
 
 # Java 21 LTS runtime per platform: Liberica on amd64 and arm64, Alpine's OpenJDK
 # package on ppc64le and s390x, where Liberica publishes no Alpine image.
-FROM bellsoft/liberica-openjre-alpine:21 AS jre-amd64
-FROM bellsoft/liberica-openjre-alpine:21 AS jre-arm64
+FROM bellsoft/liberica-openjre-alpine-musl:21 AS jre-amd64
+FROM bellsoft/liberica-openjre-alpine-musl:21 AS jre-arm64
 FROM alpine:3.25 AS jre-alpine
-RUN apk add --no-cache openjdk21-jre-headless
+# The full JRE package adds libfontmanager, which the headless one lacks.
+RUN apk add --no-cache openjdk21-jre
 FROM jre-alpine AS jre-ppc64le
 FROM jre-alpine AS jre-s390x
 
@@ -83,6 +84,9 @@ COPY --from=builder --chown=${JMETER_UID}:0 ${JMETER_HOME} ${JMETER_HOME}
 # Copy entrypoint script
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
+
+# Fonts for charts and PNG graphs (Graphs Generator, jpgc graphs)
+RUN apk add --no-cache fontconfig font-dejavu
 
 # Set the working directory to /jmeter
 WORKDIR /jmeter
