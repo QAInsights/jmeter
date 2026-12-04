@@ -116,7 +116,7 @@ Every push to `main`, and a weekly scheduled run (Mondays 04:00 UTC), runs [`.gi
 
 Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
 
-Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
+Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only. On each publish the workflow also copies this README and a short description to the Docker Hub repository page; that step needs the token to have the Read, Write, Delete scope and is skipped with a warning otherwise.
 
 ## 📂 Examples
 

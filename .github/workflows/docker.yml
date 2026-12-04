@@ -108,3 +108,15 @@ jobs:
           else
             echo "::warning::DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets are not set; pushed to GHCR only."
           fi
+
+      - name: Sync Docker Hub description
+        if: env.PUBLISH == 'true' && env.HAS_DOCKERHUB == 'true'
+        continue-on-error: true
+        uses: peter-evans/dockerhub-description@v5
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: qainsights/jmeter
+          short-description: Lightweight multi-arch Apache JMeter image for CI, Docker Compose and Kubernetes
+          readme-filepath: ./README.md
+          enable-url-completion: true
