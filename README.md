@@ -122,5 +122,9 @@ Pull requests run the build and smoke test without pushing. Publishing to Docker
 
 The [`examples/`](examples) folder has a ready-to-run HTTP test plan that reads its request data from a CSV file and produces an HTML report. See [examples/README.md](examples/README.md).
 
+## 🌐 Distributed Mode
+
+The [`distributed/`](distributed) folder has a Docker Compose setup with one controller and two workers. See [distributed/README.md](distributed/README.md).
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.

@@ -1,0 +1,36 @@
+# Distributed JMeter: one controller drives two workers over RMI.
+# Run: docker compose up --abort-on-container-exit --exit-code-from controller
+x-worker: &worker
+  image: ${JMETER_IMAGE:-qainsights/jmeter}
+  volumes:
+    - ./:/jmeter
+  expose:
+    - "1099"
+    - "50000"
+
+services:
+  worker1:
+    <<: *worker
+    command: >
+      -s -Jserver.rmi.ssl.disable=true -Jserver_port=1099 -Jserver.rmi.localport=50000
+      -Djava.rmi.server.hostname=worker1
+
+  worker2:
+    <<: *worker
+    command: >
+      -s -Jserver.rmi.ssl.disable=true -Jserver_port=1099 -Jserver.rmi.localport=50000
+      -Djava.rmi.server.hostname=worker2
+
+  controller:
+    image: ${JMETER_IMAGE:-qainsights/jmeter}
+    user: "${JMETER_UID:-1000}:${JMETER_GID:-1000}"
+    volumes:
+      - ./:/jmeter
+    depends_on:
+      - worker1
+      - worker2
+    command: >
+      -n -t test.jmx -R worker1,worker2
+      -Jserver.rmi.ssl.disable=true -Jclient.tries=10 -Jclient.retries_delay=3000
+      -Gthreads=${THREADS:-2} -Grampup=${RAMPUP:-2} -Gloops=${LOOPS:-5}
+      -f -l results/results.jtl -e -o results/report
