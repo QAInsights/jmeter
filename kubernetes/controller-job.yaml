@@ -5,6 +5,9 @@ metadata:
 spec:
   backoffLimit: 0
   template:
+    metadata:
+      labels:
+        app: jmeter-controller
     spec:
       restartPolicy: Never
       securityContext:
