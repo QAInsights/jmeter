@@ -16,7 +16,7 @@ All templates expect the plan at `tests/test.jmx`; change the `-t` path to match
 The container exits with JMeter's exit code, which catches a missing plan or a startup error. JMeter still exits 0 when samples fail or never run, so each template adds this check:
 
 ```sh
-awk -F':' '/"sampleCount"/ && !seen { samples = $2 + 0; seen = 1 } /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
+awk -F':' '/^ *"Total" *:/ { total = 1 } total && /"sampleCount"/ { samples = $2 + 0 } total && /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
 ```
 
 It reads the `Total` totals from `report/statistics.json`, which the HTML report (`-e -o report`) writes. The job fails when any sample has an error, when no samples ran (for example, every thread stopped on a missing CSV file), or when the report was not generated.

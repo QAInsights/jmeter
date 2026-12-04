@@ -21,7 +21,7 @@ jobs:
 
       # JMeter exits 0 even when samples fail; fail the job if any sample failed or none ran.
       - name: Check for failed samples
-        run: awk -F':' '/"sampleCount"/ && !seen { samples = $2 + 0; seen = 1 } /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
+        run: awk -F':' '/^ *"Total" *:/ { total = 1 } total && /"sampleCount"/ { samples = $2 + 0 } total && /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
 
       - name: Upload report
         if: always()
