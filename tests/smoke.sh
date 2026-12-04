@@ -8,9 +8,7 @@ WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
 
 cp "$(dirname "$0")/smoke.jmx" "$WORKDIR/"
-chmod 777 "$WORKDIR"
-
-docker run --rm -v "$WORKDIR:/jmeter" "$IMAGE" -n -t smoke.jmx -l results.jtl -e -o report
+docker run --rm --user "$(id -u):$(id -g)" -v "$WORKDIR:/jmeter" "$IMAGE" -n -t smoke.jmx -l results.jtl -e -o report
 
 samples=$(tail -n +2 "$WORKDIR/results.jtl" | wc -l)
 failures=$(tail -n +2 "$WORKDIR/results.jtl" | grep -vc ',true,' || true)
