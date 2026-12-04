@@ -76,6 +76,7 @@ jobs:
           ignore-unfixed: true
           format: sarif
           output: trivy-results.sarif
+          limit-severities-for-sarif: true
           skip-setup-trivy: true
 
       - name: Upload Trivy results to code scanning
