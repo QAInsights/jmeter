@@ -1,5 +1,12 @@
 # 🚀 Lightweight Apache JMeter Docker Image
 
+[![Docker Pulls](https://img.shields.io/docker/pulls/qainsights/jmeter)](https://hub.docker.com/r/qainsights/jmeter)
+[![Image Size](https://img.shields.io/docker/image-size/qainsights/jmeter/5.6.3)](https://hub.docker.com/r/qainsights/jmeter/tags)
+[![Docker image](https://github.com/QAInsights/jmeter/actions/workflows/docker.yml/badge.svg)](https://github.com/QAInsights/jmeter/actions/workflows/docker.yml)
+![JMeter 5.6.3](https://img.shields.io/badge/JMeter-5.6.3-D22128)
+![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-007396)
+![Platforms](https://img.shields.io/badge/platforms-amd64%20%7C%20arm64-2496ED)
+
 This repository contains a Dockerfile for a lightweight Apache JMeter image. The Dockerfile is designed to be small and efficient, while still providing the full functionality of Apache JMeter.
 
 ## ✨ Features
@@ -38,8 +45,13 @@ On Linux, if your user ID is not 1000, add `--user "$(id -u):$(id -g)"` so the c
 
 ## 🎉 Image Size
 
-- Compressed Size: 151.78 MB
-- Uncompressed Size: 209.71 MB
+Compressed sizes reported by Docker Hub (December 2026):
+
+| Image | JMeter | Java | Size (amd64) | Platforms | Last updated |
+| --- | --- | --- | --- | --- | --- |
+| `qainsights/jmeter:5.6.3` | 5.6.3 | 21 LTS | 134 MB | amd64, arm64 | Weekly |
+| `alpine/jmeter:latest` | 5.6.3 | 8 | 163 MB | amd64, arm64, arm, ppc64le, s390x | November 2026 |
+| `justb4/jmeter:latest` | 5.5 | 8 | 159 MB | amd64 | September 2022 |
 
 ##  🐳 Building the Image
 
