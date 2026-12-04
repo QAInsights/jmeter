@@ -1,4 +1,12 @@
 #!/bin/sh
+if [ -n "${JMETER_PLUGINS}" ]; then
+    echo "Installing JMeter plugins: ${JMETER_PLUGINS}"
+    if ! PluginsManagerCMD.sh install "${JMETER_PLUGINS}"; then
+        echo "Plugin installation failed."
+        exit 1
+    fi
+fi
+
 echo "Execution is being started"
 echo "**************************"
 jmeter "$@"
