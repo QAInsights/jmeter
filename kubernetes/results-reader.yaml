@@ -1,0 +1,21 @@
+# Temporary pod for copying results out of the jmeter-results volume.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: jmeter-results-reader
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+  containers:
+    - name: reader
+      image: busybox:1.37
+      command: ["sleep", "600"]
+      volumeMounts:
+        - name: results
+          mountPath: /results
+  volumes:
+    - name: results
+      persistentVolumeClaim:
+        claimName: jmeter-results

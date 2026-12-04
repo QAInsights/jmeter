@@ -1,0 +1,90 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: jmeter-workers
+spec:
+  clusterIP: None
+  selector:
+    app: jmeter-worker
+  ports:
+    - name: rmi-registry
+      port: 1099
+    - name: rmi-local
+      port: 50000
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jmeter-worker
+spec:
+  serviceName: jmeter-workers
+  replicas: 2
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: jmeter-worker
+  template:
+    metadata:
+      labels:
+        app: jmeter-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: jmeter
+          image: qainsights/jmeter
+          # Copy the plan folder into the writable workdir so relative CSV paths resolve
+          # as on the controller and relative output files can still be written.
+          command: ["sh", "-c", "cp /test/* /jmeter/ && exec /entrypoint.sh \"$@\"", "--"]
+          args:
+            - -s
+            - -Jserver.rmi.ssl.disable=true
+            - -Jserver_port=1099
+            - -Jserver.rmi.localport=50000
+            - -Djava.rmi.server.hostname=$(POD_IP)
+          env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+          ports:
+            - containerPort: 1099
+            - containerPort: 50000
+          readinessProbe:
+            tcpSocket:
+              port: 1099
+            periodSeconds: 5
+          volumeMounts:
+            - name: test-plan
+              mountPath: /test
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: test-plan
+          configMap:
+            name: jmeter-test-plan
+---
+# Only the controller Job may reach the workers' RMI ports.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: jmeter-workers
+spec:
+  podSelector:
+    matchLabels:
+      app: jmeter-worker
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: jmeter-controller
+      ports:
+        - port: 1099
+        - port: 50000
