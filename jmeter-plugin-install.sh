@@ -1,26 +1,33 @@
 #!/bin/sh
+set -e
 
-# Download CMDRunner jar file
-echo "Downloading CMDRunner..."
-wget http://search.maven.org/remotecontent?filepath=kg/apc/cmdrunner/${JMETER_CMD_RUNNER_VERSION}/cmdrunner-${JMETER_CMD_RUNNER_VERSION}.jar -O ${JMETER_HOME}/lib/cmdrunner-${JMETER_CMD_RUNNER_VERSION}.jar
+MAVEN_REPO="https://repo1.maven.org/maven2/kg/apc"
+CMDRUNNER_JAR="${JMETER_HOME}/lib/cmdrunner-${JMETER_CMD_RUNNER_VERSION}.jar"
+PLUGIN_MANAGER_JAR="${JMETER_HOME}/lib/ext/jmeter-plugins-manager-${JMETER_PLUGIN_MANAGER_VERSION}.jar"
 
-# Download JMeter Plugin Manager jar file
-echo "Downloading Plugin Manager..."
-wget https://jmeter-plugins.org/get/ -O ${JMETER_HOME}/lib/ext/jmeter-plugins-manager-${JMETER_PLUGIN_MANAGER_VERSION}.jar
+retry() {
+    for attempt in 1 2 3 4 5; do
+        "$@" && return 0
+        echo "Attempt ${attempt} failed, retrying in $((attempt * 5))s..."
+        sleep $((attempt * 5))
+    done
+    return 1
+}
 
-# Install the JMeter Plugin Manager
-java -cp /opt/apache/apache-jmeter-${JMETER_VERSION}/lib/ext/jmeter-plugins-manager-${JMETER_PLUGIN_MANAGER_VERSION}.jar org.jmeterplugins.repository.PluginManagerCMDInstaller
+echo "Downloading CMDRunner ${JMETER_CMD_RUNNER_VERSION}..."
+retry wget -q -O "${CMDRUNNER_JAR}" "${MAVEN_REPO}/cmdrunner/${JMETER_CMD_RUNNER_VERSION}/cmdrunner-${JMETER_CMD_RUNNER_VERSION}.jar"
 
-# Get the input string (a comma-separated list of plugins to install)
-input_string="$1"
-delimiter=","
-IFS="$delimiter" # Set the Internal Field Separator to the delimiter
-set -- $input_string # Split the input string into positional parameters
+echo "Downloading Plugin Manager ${JMETER_PLUGIN_MANAGER_VERSION}..."
+retry wget -q -O "${PLUGIN_MANAGER_JAR}" "${MAVEN_REPO}/jmeter-plugins-manager/${JMETER_PLUGIN_MANAGER_VERSION}/jmeter-plugins-manager-${JMETER_PLUGIN_MANAGER_VERSION}.jar"
 
-# Iterate over each positional parameter (i.e., each plugin to install)
+java -cp "${PLUGIN_MANAGER_JAR}" org.jmeterplugins.repository.PluginManagerCMDInstaller
+
+# Comma-separated list of plugins, e.g. "jpgc-udp=0.4,jpgc-dummy"
+IFS=","
+set -- $1
+
 for item in "$@"; do
-    # Install the plugin using the JMeter Plugin Manager
-    java -jar ${JMETER_HOME}/lib/cmdrunner-${JMETER_CMD_RUNNER_VERSION}.jar --tool org.jmeterplugins.repository.PluginManagerCMD install $item
+    retry java -jar "${CMDRUNNER_JAR}" --tool org.jmeterplugins.repository.PluginManagerCMD install "$item"
 done
 
-chmod a+x ${JMETER_HOME}/bin/*.sh
+chmod a+x "${JMETER_HOME}"/bin/*.sh
