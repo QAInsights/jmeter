@@ -5,6 +5,10 @@ if [ -n "${JMETER_PLUGINS}" ]; then
         echo "Plugin installation failed."
         exit 1
     fi
+    # Plugins Manager hands the JAR moves to a background SafeDeleter process; wait for it.
+    while pgrep -f SafeDeleter >/dev/null 2>&1; do
+        sleep 1
+    done
 fi
 
 echo "Execution is being started"
