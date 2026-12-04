@@ -1,0 +1,5 @@
+path,label
+/posts/1,Get post
+/users/1,Get user
+/comments?postId=1,List comments
+/todos/1,Get todo
