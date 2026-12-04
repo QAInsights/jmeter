@@ -27,6 +27,16 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: default
+            suffix: ""
+            plugins: jpgc-udp=0.4
+          - variant: plugins
+            suffix: -plugins
+            plugins: jpgc-udp=0.4,jpgc-standard,jpgc-graphs-basic,jpgc-graphs-additional,bzm-parallel,bzm-random-csv
     env:
       HAS_DOCKERHUB: ${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
@@ -52,8 +62,9 @@ jobs:
           pull: true
           load: true
           tags: jmeter:smoke
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          build-args: JMETER_PLUGINS=${{ matrix.plugins }}
+          cache-from: type=gha,scope=${{ matrix.variant }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
 
       - name: Smoke test
         run: ./tests/smoke.sh jmeter:smoke
@@ -85,7 +96,7 @@ jobs:
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: trivy-results.sarif
-          category: trivy-image
+          category: trivy-image-${{ matrix.variant }}
 
       - name: Log in to Docker Hub
         if: env.PUBLISH == 'true' && env.HAS_DOCKERHUB == 'true'
@@ -110,10 +121,10 @@ jobs:
             name=${{ env.DOCKERHUB_IMAGE }},enable=${{ env.HAS_DOCKERHUB == 'true' }}
             name=${{ env.GHCR_IMAGE }}
           tags: |
-            type=raw,value=latest
-            type=raw,value=${{ steps.version.outputs.full }}
-            type=raw,value=${{ steps.version.outputs.minor }}
-            type=raw,value=${{ steps.version.outputs.major }}
+            type=raw,value=latest${{ matrix.suffix }}
+            type=raw,value=${{ steps.version.outputs.full }}${{ matrix.suffix }}
+            type=raw,value=${{ steps.version.outputs.minor }}${{ matrix.suffix }}
+            type=raw,value=${{ steps.version.outputs.major }}${{ matrix.suffix }}
           labels: |
             org.opencontainers.image.title=Apache JMeter
             org.opencontainers.image.version=${{ steps.version.outputs.full }}
@@ -128,10 +139,11 @@ jobs:
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: JMETER_PLUGINS=${{ matrix.plugins }}
           provenance: mode=max
           sbom: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.variant }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.variant }}
 
       - name: Install cosign
         if: env.PUBLISH == 'true'
@@ -150,15 +162,15 @@ jobs:
       - name: Verify published architectures
         if: env.PUBLISH == 'true'
         run: |
-          docker buildx imagetools inspect "${GHCR_IMAGE}:${{ steps.version.outputs.full }}"
+          docker buildx imagetools inspect "${GHCR_IMAGE}:${{ steps.version.outputs.full }}${{ matrix.suffix }}"
           if [ "$HAS_DOCKERHUB" = "true" ]; then
-            docker buildx imagetools inspect "${DOCKERHUB_IMAGE}:${{ steps.version.outputs.full }}"
+            docker buildx imagetools inspect "${DOCKERHUB_IMAGE}:${{ steps.version.outputs.full }}${{ matrix.suffix }}"
           else
             echo "::warning::DOCKERHUB_USERNAME/DOCKERHUB_TOKEN secrets are not set; pushed to GHCR only."
           fi
 
       - name: Sync Docker Hub description
-        if: env.PUBLISH == 'true' && env.HAS_DOCKERHUB == 'true'
+        if: env.PUBLISH == 'true' && env.HAS_DOCKERHUB == 'true' && matrix.variant == 'default'
         continue-on-error: true
         uses: peter-evans/dockerhub-description@v5
         with:
