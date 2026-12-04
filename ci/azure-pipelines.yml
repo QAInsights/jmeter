@@ -1,0 +1,24 @@
+# Copy into azure-pipelines.yml. Expects the test plan at tests/test.jmx.
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - script: >
+      docker run --rm --user "$(id -u):$(id -g)"
+      -v "$(Build.SourcesDirectory)":/jmeter
+      qainsights/jmeter:5.6.3
+      -n -t tests/test.jmx -l out/results.jtl -j out/jmeter.log -f -e -o out/report
+    displayName: Run JMeter
+
+  # JMeter exits 0 even when samples fail; fail the job if any sample failed or none ran.
+  - script: awk -F':' '/^ *"Total" *:/ { total = 1 } total && /"sampleCount"/ { samples = $2 + 0 } total && /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' out/report/statistics.json
+    displayName: Check for failed samples
+
+  - task: PublishPipelineArtifact@1
+    condition: always()
+    inputs:
+      targetPath: out
+      artifact: jmeter-results

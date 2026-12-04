@@ -1,0 +1,23 @@
+// Copy into Jenkinsfile. Needs the Docker Pipeline plugin. Expects the test plan at tests/test.jmx.
+pipeline {
+    agent {
+        docker {
+            image 'qainsights/jmeter:5.6.3'
+            args '--entrypoint='
+        }
+    }
+    stages {
+        stage('Load test') {
+            steps {
+                sh 'jmeter -n -t tests/test.jmx -l results.jtl -f -e -o report'
+                // JMeter exits 0 even when samples fail; fail the build if any sample failed or none ran.
+                sh '''awk -F':' '/^ *"Total" *:/ { total = 1 } total && /"sampleCount"/ { samples = $2 + 0 } total && /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json'''
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'results.jtl,report/**,jmeter.log', allowEmptyArchive: true
+        }
+    }
+}

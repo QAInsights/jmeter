@@ -1,0 +1,34 @@
+# Copy into .github/workflows/load-test.yml. Expects the test plan at tests/test.jmx.
+name: Load test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  jmeter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run JMeter
+        run: >
+          docker run --rm --user "$(id -u):$(id -g)"
+          -v "$PWD":/jmeter
+          qainsights/jmeter:5.6.3
+          -n -t tests/test.jmx -l results.jtl -f -e -o report
+
+      # JMeter exits 0 even when samples fail; fail the job if any sample failed or none ran.
+      - name: Check for failed samples
+        run: awk -F':' '/^ *"Total" *:/ { total = 1 } total && /"sampleCount"/ { samples = $2 + 0 } total && /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: jmeter-report
+          path: |
+            results.jtl
+            report/
+            jmeter.log
