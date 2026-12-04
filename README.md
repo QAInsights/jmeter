@@ -5,7 +5,7 @@ This repository contains a Dockerfile for a lightweight Apache JMeter image. The
 ## ✨ Features
 
 - Based on the small and secure Alpine Linux image.
-- Leverages `bellsoft/liberica-openjdk-alpine` - Liberica JDK is free and 100% open-source Progressive Java Runtime for modern Java deployments. 
+- Leverages `bellsoft/liberica-openjre-alpine:21` - Liberica JRE 21 LTS is free and 100% open-source Progressive Java Runtime for modern Java deployments. 
 - Includes the Apache JMeter for load testing.
 - Includes a script for installing JMeter plugins.
 - Secured, it will run as `jmeter` - non-root.
@@ -109,22 +109,27 @@ The Dockerfile uses several techniques to minimize the image size:
 
 ## 🏷️ Image Tags and Publishing
 
-Every push to `main` runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml), which:
+Every push to `main`, and a weekly scheduled run (Mondays 04:00 UTC), runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml). The weekly run pulls the latest base image so security fixes reach the published tags without waiting for a code change. Each run:
 
 1. Builds the image and runs [`tests/smoke.sh`](tests/smoke.sh) (a one-sample test plan plus HTML report).
 2. Builds `linux/amd64` and `linux/arm64` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
 
 Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
 
-Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
+Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only. On each publish the workflow also copies this README and a short description to the Docker Hub repository page; that step needs the token to have the Read, Write, Delete scope and is skipped with a warning otherwise.
 
 ## 📂 Examples
 
 The [`examples/`](examples) folder has a ready-to-run HTTP test plan that reads its request data from a CSV file and produces an HTML report. See [examples/README.md](examples/README.md).
 
+## 🌐 Distributed Mode
+
+The [`distributed/`](distributed) folder has a Docker Compose setup with one controller and two workers. See [distributed/README.md](distributed/README.md).
+
 ## ☸️ Kubernetes
 
 The [`kubernetes/`](kubernetes) folder has Kustomize manifests that run a controller Job against a StatefulSet of workers. See [kubernetes/README.md](kubernetes/README.md).
 
+||||||| 3fda207
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
