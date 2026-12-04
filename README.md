@@ -118,7 +118,7 @@ Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `
 
 Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
 
-### 📂 Examples
+## 📂 Examples
 
 The [`examples/`](examples) folder has a ready-to-run HTTP test plan that reads its request data from a CSV file and produces an HTML report. See [examples/README.md](examples/README.md).
 
