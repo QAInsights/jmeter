@@ -22,7 +22,12 @@ fi
 
 # justb4/jmeter compatibility: JVM_XMS, JVM_XMX and JVM_XMN in MB set the heap unless HEAP is set.
 if [ -z "${HEAP}" ] && [ -n "${JVM_XMS}${JVM_XMX}${JVM_XMN}" ]; then
-    HEAP="${JVM_XMS:+-Xms${JVM_XMS}m} ${JVM_XMX:+-Xmx${JVM_XMX}m} ${JVM_XMN:+-Xmn${JVM_XMN}m}"
+    # Without JVM_XMX, keep JMeter's 1 GB maximum (or JVM_XMS if larger) instead of the JVM default.
+    xmx="${JVM_XMX:-1024}"
+    if [ -z "${JVM_XMX}" ] && [ -n "${JVM_XMS}" ] && [ "${JVM_XMS}" -gt "${xmx}" ]; then
+        xmx="${JVM_XMS}"
+    fi
+    HEAP="-Xms${JVM_XMS:-${xmx}}m -Xmx${xmx}m${JVM_XMN:+ -Xmn${JVM_XMN}m} -XX:MaxMetaspaceSize=256m"
     export HEAP
 fi
 

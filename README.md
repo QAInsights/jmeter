@@ -60,7 +60,7 @@ On Linux, if your user ID is not 1000, add `--user "$(id -u):$(id -g)"` so the c
 | Arguments | Passed to `jmeter` | Passed to `jmeter` |
 | Exit code | JMeter's | JMeter's |
 | Plugin JARs | Copied from `/plugins` (`JMETER_CUSTOM_PLUGINS_FOLDER`) | Same, or `JMETER_PLUGINS=<ids>` |
-| Heap | `JVM_XMS`, `JVM_XMX`, `JVM_XMN` in MB; defaults to 80% of free memory | Same variables, or `HEAP`; defaults to JMeter's 1 GB |
+| Heap | `JVM_XMS`, `JVM_XMX`, `JVM_XMN` in MB; defaults to 80% of free memory | Same variables, or `HEAP`; the maximum defaults to 1 GB (or `JVM_XMS` if larger) |
 | User | root | `jmeter`, UID 1000 |
 | Working directory | `/opt/apache-jmeter-5.5` | `/jmeter` |
 | Time zone | `TZ`, default `Europe/Amsterdam` | `TZ`, default UTC |
