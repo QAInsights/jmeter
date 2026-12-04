@@ -12,6 +12,8 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write # keyless cosign signing
+  security-events: write # Trivy SARIF upload
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -56,6 +58,35 @@ jobs:
       - name: Smoke test
         run: ./tests/smoke.sh jmeter:smoke
 
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: jmeter:smoke
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: "0"
+
+      - name: Export Trivy results as SARIF
+        if: env.PUBLISH == 'true'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: jmeter:smoke
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: sarif
+          output: trivy-results.sarif
+          limit-severities-for-sarif: true
+          skip-setup-trivy: true
+
+      - name: Upload Trivy results to code scanning
+        if: env.PUBLISH == 'true'
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-image
+
       - name: Log in to Docker Hub
         if: env.PUBLISH == 'true' && env.HAS_DOCKERHUB == 'true'
         uses: docker/login-action@v4
@@ -88,6 +119,7 @@ jobs:
             org.opencontainers.image.version=${{ steps.version.outputs.full }}
 
       - name: Build multi-arch image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -96,8 +128,24 @@ jobs:
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Install cosign
+        if: env.PUBLISH == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign published images
+        if: env.PUBLISH == 'true'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "${GHCR_IMAGE}@${DIGEST}"
+          if [ "$HAS_DOCKERHUB" = "true" ]; then
+            cosign sign --yes "${DOCKERHUB_IMAGE}@${DIGEST}"
+          fi
 
       - name: Verify published architectures
         if: env.PUBLISH == 'true'
