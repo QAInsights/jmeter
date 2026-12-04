@@ -34,12 +34,11 @@ spec:
       containers:
         - name: jmeter
           image: qainsights/jmeter
-          # Run from the test plan folder so relative CSV paths resolve as they do on the controller.
-          workingDir: /test
+          # Copy the plan folder into the writable workdir so relative CSV paths resolve
+          # as on the controller and relative output files can still be written.
+          command: ["sh", "-c", "cp /test/* /jmeter/ && exec /entrypoint.sh \"$@\"", "--"]
           args:
             - -s
-            - -j
-            - /tmp/jmeter-server.log
             - -Jserver.rmi.ssl.disable=true
             - -Jserver_port=1099
             - -Jserver.rmi.localport=50000
