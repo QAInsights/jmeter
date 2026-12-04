@@ -38,4 +38,4 @@ Example: `-n -t http-csv.jmx -Jthreads=10 -Jloops=20 -l results.jtl`
 
 ### Using your own data
 
-Edit `users.csv`. The first line contains the variable names (`path,label`), and each row after it is one request. Rows repeat in order across all users.
+Edit `users.csv`. The first line contains the variable names (`path,label`), and each row after it is one request. Rows repeat in order across all users. If a value contains a comma, wrap it in double quotes.
