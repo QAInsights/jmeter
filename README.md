@@ -83,5 +83,9 @@ The Dockerfile uses several techniques to minimize the image size:
 3. Cleanup of temporary files and package caches
 4. Minimal plugin installation
 
+### 🌐 Distributed Mode
+
+The [`distributed/`](distributed) folder has a Docker Compose setup with one controller and two workers. See [distributed/README.md](distributed/README.md).
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
