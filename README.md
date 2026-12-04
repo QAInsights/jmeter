@@ -130,5 +130,9 @@ The [`distributed/`](distributed) folder has a Docker Compose setup with one con
 
 The [`kubernetes/`](kubernetes) folder has Kustomize manifests that run a controller Job against a StatefulSet of workers. See [kubernetes/README.md](kubernetes/README.md).
 
+## 🔁 CI Templates
+
+The [`ci/`](ci) folder has ready-to-copy pipelines for GitHub Actions, GitLab CI, Azure DevOps and Jenkins that fail the build when any sample fails. See [ci/README.md](ci/README.md).
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
