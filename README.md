@@ -83,5 +83,16 @@ The Dockerfile uses several techniques to minimize the image size:
 3. Cleanup of temporary files and package caches
 4. Minimal plugin installation
 
+## 🏷️ Image Tags and Publishing
+
+Every push to `main` runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml), which:
+
+1. Builds the image and runs [`tests/smoke.sh`](tests/smoke.sh) (a one-sample test plan plus HTML report).
+2. Builds `linux/amd64` and `linux/arm64` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
+
+Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
+
+Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
