@@ -148,6 +148,16 @@ Every push to `main`, and a weekly scheduled run (Mondays 04:00 UTC), runs [`.gi
 
 Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
 
+The `-plugins` variant (`latest-plugins`, `5.6.3-plugins`, `5.6-plugins`, `5-plugins`) adds the popular plugins so test plans that use them run without `JMETER_PLUGINS`:
+
+- `jpgc-standard`: Custom Thread Groups, Dummy Sampler, Flexible File Writer, Inter-Thread Communication, Custom Functions, PerfMon, Parameterized Controller, Throughput Shaping Timer
+- `jpgc-graphs-basic` and `jpgc-graphs-additional`
+- `bzm-parallel` (Parallel Controller) and `bzm-random-csv` (Random CSV Data Set)
+
+```bash
+docker run --rm -v "$PWD":/jmeter qainsights/jmeter:5.6.3-plugins -n -t test.jmx -l results.jtl
+```
+
 Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only. On each publish the workflow also copies this README and a short description to the Docker Hub repository page; that step needs the token to have the Read, Write, Delete scope and is skipped with a warning otherwise. Each published image also carries an SBOM and max-mode provenance attestation, is signed with keyless cosign, and is scanned with Trivy (critical and high fixable CVEs are uploaded to GitHub code scanning). Verify a signature with `cosign verify ghcr.io/qainsights/jmeter:5.6.3 --certificate-identity https://github.com/QAInsights/jmeter/.github/workflows/docker.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
 
 ## 📂 Examples
