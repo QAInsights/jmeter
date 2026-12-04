@@ -150,7 +150,7 @@ Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `
 
 The `-plugins` variant (`latest-plugins`, `5.6.3-plugins`, `5.6-plugins`, `5-plugins`) adds the popular plugins so test plans that use them run without `JMETER_PLUGINS`:
 
-- `jpgc-standard`: Custom Thread Groups, Dummy Sampler, Flexible File Writer, Inter-Thread Communication, Custom Functions, PerfMon, Parameterized Controller, Throughput Shaping Timer
+- `jpgc-standard`: Custom Thread Groups, Dummy Sampler, Flexible File Writer, Inter-Thread Communication, Custom Functions, PerfMon, Throughput Shaping Timer
 - `jpgc-graphs-basic` and `jpgc-graphs-additional`
 - `bzm-parallel` (Parallel Controller) and `bzm-random-csv` (Random CSV Data Set)
 
