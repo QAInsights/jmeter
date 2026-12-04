@@ -20,7 +20,7 @@ docker compose up --abort-on-container-exit --exit-code-from controller
 docker compose down
 ```
 
-Results are written to `results/results.jtl` and `results/report/index.html`. Delete `results/report` before running again, because JMeter will not write into a non-empty report folder.
+Results are written to `results/results.jtl` and `results/report/index.html`. Each run replaces the previous results (`-f`).
 
 `--exit-code-from controller` makes the command return JMeter's exit code, so you can use it in a CI pipeline.
 

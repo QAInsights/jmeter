@@ -33,4 +33,4 @@ services:
       -n -t test.jmx -R worker1,worker2
       -Jserver.rmi.ssl.disable=true -Jclient.tries=10 -Jclient.retries_delay=3000
       -Gthreads=${THREADS:-2} -Grampup=${RAMPUP:-2} -Gloops=${LOOPS:-5}
-      -l results/results.jtl -e -o results/report
+      -f -l results/results.jtl -e -o results/report
