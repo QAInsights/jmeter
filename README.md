@@ -118,5 +118,9 @@ Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `
 
 Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
 
+## ☸️ Kubernetes
+
+The [`kubernetes/`](kubernetes) folder has Kustomize manifests that run a controller Job against a StatefulSet of workers. See [kubernetes/README.md](kubernetes/README.md).
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.

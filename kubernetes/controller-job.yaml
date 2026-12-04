@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: jmeter-controller
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: jmeter
+          image: qainsights/jmeter
+          args:
+            - -n
+            - -t
+            - /test/test.jmx
+            - -R
+            - jmeter-worker-0.jmeter-workers,jmeter-worker-1.jmeter-workers
+            - -Jserver.rmi.ssl.disable=true
+            - -Jclient.tries=20
+            - -Jclient.retries_delay=3000
+            - -Gthreads=2
+            - -Grampup=2
+            - -Gloops=5
+            - -l
+            - /jmeter/results/results.jtl
+            - -e
+            - -o
+            - /jmeter/results/report
+          volumeMounts:
+            - name: test-plan
+              mountPath: /test
+            - name: results
+              mountPath: /jmeter/results
+      volumes:
+        - name: test-plan
+          configMap:
+            name: jmeter-test-plan
+        - name: results
+          persistentVolumeClaim:
+            claimName: jmeter-results
