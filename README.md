@@ -12,25 +12,49 @@ This repository contains a Dockerfile for a lightweight Apache JMeter image. The
 - **Multi-architecture support** for both `amd64` (x86_64) and `arm64` platforms.
 - Optimized image size using multi-stage builds.
 
+## ⚡ Quick Start
+
+Pull the image from Docker Hub:
+
+```bash
+docker pull qainsights/jmeter
+```
+
+Run a test plan from the current folder and generate the HTML report:
+
+```bash
+docker run --rm -v "$(pwd)":/jmeter qainsights/jmeter -n -t test.jmx -l results.jtl -e -o report
+```
+
+On Windows PowerShell, use `${PWD}` instead of `$(pwd)`:
+
+```powershell
+docker run --rm -v "${PWD}:/jmeter" qainsights/jmeter -n -t test.jmx -l results.jtl -e -o report
+```
+
+`results.jtl`, `jmeter.log` and `report/index.html` are written next to your test plan. Every argument after the image name is passed straight to `jmeter`, so any JMeter CLI option works (`-J`, `-G`, `-q`, `-R`, ...). The container exits with JMeter's exit code, so CI jobs fail when the run fails.
+
+On Linux, if your user ID is not 1000, add `--user "$(id -u):$(id -g)"` so the container can write results to the mounted folder.
+
 ## 🎉 Image Size
 
 - Compressed Size: 151.78 MB
 - Uncompressed Size: 209.71 MB
 
-##  🐳 Basic Usage
+##  🐳 Building the Image
 
-To build the Docker image, run the following command in the directory containing the Dockerfile:
+To build the Docker image yourself, run the following command in the directory containing the Dockerfile:
 
 ```bash
 docker build -t my-jmeter-image .
 ```
 
-To run JMeter using the built image, you can use the following command:
+To run JMeter using the built image:
 
 ```bash
-docker run -v /path/to/your/test:/tests my-jmeter-image /tests/your-test.jmx
+docker run --rm -v /path/to/your/test:/tests my-jmeter-image -n -t /tests/your-test.jmx -l /tests/results.jtl
 ```
-Replace /path/to/your/test with the path to the directory containing your JMeter test, and your-test.jmx with the name of your JMeter test file.
+Replace /path/to/your/test with the path to the directory containing your JMeter test, and your-test.jmx with the name of your JMeter test file. `-n` runs JMeter in non-GUI mode, which is required inside a container.
 
 ## 🏗️ Multi-Architecture Support
 
@@ -82,6 +106,17 @@ The Dockerfile uses several techniques to minimize the image size:
 2. Removal of unnecessary files (documentation, Windows batch files)
 3. Cleanup of temporary files and package caches
 4. Minimal plugin installation
+
+## 🏷️ Image Tags and Publishing
+
+Every push to `main` runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml), which:
+
+1. Builds the image and runs [`tests/smoke.sh`](tests/smoke.sh) (a one-sample test plan plus HTML report).
+2. Builds `linux/amd64` and `linux/arm64` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
+
+Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
+
+Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
 
 ### 🌐 Distributed Mode
 
