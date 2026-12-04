@@ -34,8 +34,12 @@ spec:
       containers:
         - name: jmeter
           image: qainsights/jmeter
+          # Run from the test plan folder so relative CSV paths resolve as they do on the controller.
+          workingDir: /test
           args:
             - -s
+            - -j
+            - /tmp/jmeter-server.log
             - -Jserver.rmi.ssl.disable=true
             - -Jserver_port=1099
             - -Jserver.rmi.localport=50000
@@ -52,9 +56,36 @@ spec:
             tcpSocket:
               port: 1099
             periodSeconds: 5
+          volumeMounts:
+            - name: test-plan
+              mountPath: /test
           resources:
             requests:
               cpu: 250m
               memory: 512Mi
             limits:
               memory: 1Gi
+      volumes:
+        - name: test-plan
+          configMap:
+            name: jmeter-test-plan
+---
+# Only the controller Job may reach the workers' RMI ports.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: jmeter-workers
+spec:
+  podSelector:
+    matchLabels:
+      app: jmeter-worker
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: jmeter-controller
+      ports:
+        - port: 1099
+        - port: 50000
