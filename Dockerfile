@@ -72,12 +72,17 @@ RUN chmod +x /entrypoint.sh
 # Set the working directory to /jmeter
 WORKDIR /jmeter
 
-# Create a new user 'jmeter' and change ownership of /jmeter to 'jmeter'
-RUN adduser -D jmeter \
-    && chown -R jmeter:jmeter /jmeter
+# Create user 'jmeter' with a fixed UID/GID. /jmeter is also group-0 writable
+# so arbitrary UIDs (OpenShift, --user "$(id -u):0") can write results.
+ARG JMETER_UID=1000
+ARG JMETER_GID=1000
+RUN addgroup -g ${JMETER_GID} jmeter \
+    && adduser -D -u ${JMETER_UID} -G jmeter jmeter \
+    && chown -R ${JMETER_UID}:0 /jmeter \
+    && chmod -R g=u /jmeter
 
-# Switch to 'jmeter' user
-USER jmeter
+# Numeric USER lets Kubernetes runAsNonRoot verify the image is non-root
+USER ${JMETER_UID}
 
 # Set the entrypoint script
 ENTRYPOINT ["/entrypoint.sh"]
