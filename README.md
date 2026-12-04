@@ -83,5 +83,9 @@ The Dockerfile uses several techniques to minimize the image size:
 3. Cleanup of temporary files and package caches
 4. Minimal plugin installation
 
+### 📂 Examples
+
+The [`examples/`](examples) folder has a ready-to-run HTTP test plan that reads its request data from a CSV file and produces an HTML report. See [examples/README.md](examples/README.md).
+
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
