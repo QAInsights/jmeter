@@ -7,7 +7,7 @@ set -e  # Exit immediately if a command exits with a non-zero status
 IMAGE_NAME="jmeter"
 IMAGE_TAG="latest"
 REGISTRY=""
-PLATFORMS="linux/amd64,linux/arm64"
+PLATFORMS="linux/amd64,linux/arm64,linux/ppc64le,linux/s390x"
 PUSH=false
 LOAD=false
 
@@ -22,7 +22,7 @@ show_help() {
     echo "  -n, --name NAME            Set image name (default: jmeter)"
     echo "  -t, --tag TAG              Set image tag (default: latest)"
     echo "  -r, --registry REGISTRY    Set registry (default: none)"
-    echo "  -p, --platforms PLATFORMS  Set platforms (default: linux/amd64,linux/arm64)"
+    echo "  -p, --platforms PLATFORMS  Set platforms (default: linux/amd64,linux/arm64,linux/ppc64le,linux/s390x)"
     echo "  --push                     Push image to registry"
     echo "  --load                     Load image to local Docker (only works with single platform)"
     echo ""

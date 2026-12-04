@@ -1,9 +1,17 @@
 # Global ARG for JMeter version that can be used across all build stages
 ARG JMETER_VERSION="5.6.3"
+ARG TARGETARCH
 
-# Use the bellsoft/liberica-openjre-alpine Java 21 LTS runtime as the base image for the build stage
-# This base image supports multiple architectures including amd64 and arm64
-FROM bellsoft/liberica-openjre-alpine:21 AS builder
+# Java 21 LTS runtime per platform: Liberica on amd64 and arm64, Alpine's OpenJDK
+# package on ppc64le and s390x, where Liberica publishes no Alpine image.
+FROM bellsoft/liberica-openjre-alpine:21 AS jre-amd64
+FROM bellsoft/liberica-openjre-alpine:21 AS jre-arm64
+FROM alpine:3.25 AS jre-alpine
+RUN apk add --no-cache openjdk21-jre-headless
+FROM jre-alpine AS jre-ppc64le
+FROM jre-alpine AS jre-s390x
+
+FROM jre-${TARGETARCH} AS builder
 
 # Redeclare the ARG in the builder stage to make it accessible
 ARG JMETER_VERSION
@@ -48,9 +56,8 @@ RUN chmod +x /jmeter-plugin-install.sh /cleanup.sh \
     && chmod -R g=u ${JMETER_HOME} \
     && chmod a+w ${JMETER_HOME}/bin ${JMETER_HOME}/lib ${JMETER_HOME}/lib/ext
 
-# Start with a clean Alpine base for the final image
-# This base image supports multiple architectures including amd64 and arm64
-FROM bellsoft/liberica-openjre-alpine:21
+# Start with a clean Java 21 runtime for the final image
+FROM jre-${TARGETARCH}
 
 # Redeclare the ARG in the final stage to make it accessible
 ARG JMETER_VERSION

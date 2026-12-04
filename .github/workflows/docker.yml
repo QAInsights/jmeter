@@ -22,7 +22,7 @@ concurrency:
 env:
   DOCKERHUB_IMAGE: docker.io/qainsights/jmeter
   GHCR_IMAGE: ghcr.io/qainsights/jmeter
-  PLATFORMS: linux/amd64,linux/arm64
+  PLATFORMS: linux/amd64,linux/arm64,linux/ppc64le,linux/s390x
 
 jobs:
   build:

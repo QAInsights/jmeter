@@ -5,7 +5,7 @@
 [![Docker image](https://github.com/QAInsights/jmeter/actions/workflows/docker.yml/badge.svg)](https://github.com/QAInsights/jmeter/actions/workflows/docker.yml)
 ![JMeter 5.6.3](https://img.shields.io/badge/JMeter-5.6.3-D22128)
 ![Java 21 LTS](https://img.shields.io/badge/Java-21%20LTS-007396)
-![Platforms](https://img.shields.io/badge/platforms-amd64%20%7C%20arm64-2496ED)
+![Platforms](https://img.shields.io/badge/platforms-amd64%20%7C%20arm64%20%7C%20ppc64le%20%7C%20s390x-2496ED)
 
 This repository contains a Dockerfile for a lightweight Apache JMeter image. The Dockerfile is designed to be small and efficient, while still providing the full functionality of Apache JMeter.
 
@@ -16,7 +16,7 @@ This repository contains a Dockerfile for a lightweight Apache JMeter image. The
 - Includes the Apache JMeter for load testing.
 - Includes a script for installing JMeter plugins.
 - Secured, it will run as `jmeter` - non-root.
-- **Multi-architecture support** for both `amd64` (x86_64) and `arm64` platforms.
+- **Multi-architecture support** for `amd64` (x86_64), `arm64`, `ppc64le` and `s390x`.
 - Optimized image size using multi-stage builds.
 
 ## ⚡ Quick Start
@@ -56,7 +56,7 @@ On Linux, if your user ID is not 1000, add `--user "$(id -u):$(id -g)"` so the c
 | --- | --- | --- |
 | JMeter | 5.5 | 5.6.3 |
 | Java | 8 | 21 LTS (Nashorn included for JavaScript JSR223) |
-| Platforms | amd64 | amd64, arm64 |
+| Platforms | amd64 | amd64, arm64, ppc64le, s390x |
 | Arguments | Passed to `jmeter` | Passed to `jmeter` |
 | Exit code | JMeter's | JMeter's |
 | Plugin JARs | Copied from `/plugins` (`JMETER_CUSTOM_PLUGINS_FOLDER`) | Same, or `JMETER_PLUGINS=<ids>` |
@@ -77,7 +77,7 @@ Compressed sizes reported by Docker Hub (December 2026):
 
 | Image | JMeter | Java | Size (amd64) | Platforms | Last updated |
 | --- | --- | --- | --- | --- | --- |
-| `qainsights/jmeter:5.6.3` | 5.6.3 | 21 LTS | 134 MB | amd64, arm64 | Weekly |
+| `qainsights/jmeter:5.6.3` | 5.6.3 | 21 LTS | 134 MB | amd64, arm64, ppc64le, s390x | Weekly |
 | `alpine/jmeter:latest` | 5.6.3 | 8 | 163 MB | amd64, arm64, arm, ppc64le, s390x | November 2026 |
 | `justb4/jmeter:latest` | 5.5 | 8 | 159 MB | amd64 | September 2022 |
 
@@ -101,6 +101,7 @@ Replace /path/to/your/test with the path to the directory containing your JMeter
 This Docker image supports multiple CPU architectures, allowing it to run on various platforms including:
 - x86_64 / AMD64 (standard Intel/AMD processors)
 - ARM64 (Apple M1/M2/M3, AWS Graviton, Raspberry Pi 4, etc.)
+- ppc64le (IBM Power) and s390x (IBM Z, LinuxONE), using Alpine's OpenJDK 21 runtime
 
 ### Building Multi-Architecture Images
 
@@ -122,7 +123,7 @@ The script supports the following options:
 - `-n, --name NAME`: Set image name (default: jmeter)
 - `-t, --tag TAG`: Set image tag (default: latest)
 - `-r, --registry REGISTRY`: Set registry (default: none)
-- `-p, --platforms PLATFORMS`: Set platforms (default: linux/amd64,linux/arm64)
+- `-p, --platforms PLATFORMS`: Set platforms (default: linux/amd64,linux/arm64,linux/ppc64le,linux/s390x)
 - `--push`: Push image to registry
 - `--load`: Load image to local Docker (only works with single platform)
 
@@ -172,7 +173,7 @@ The Dockerfile uses several techniques to minimize the image size:
 Every push to `main`, and a weekly scheduled run (Mondays 04:00 UTC), runs [`.github/workflows/docker.yml`](.github/workflows/docker.yml). The weekly run pulls the latest base image so security fixes reach the published tags without waiting for a code change. Each run:
 
 1. Builds the image and runs [`tests/smoke.sh`](tests/smoke.sh) (a one-sample test plan plus HTML report).
-2. Builds `linux/amd64` and `linux/arm64` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
+2. Builds `linux/amd64`, `linux/arm64`, `linux/ppc64le` and `linux/s390x` and pushes them to Docker Hub (`qainsights/jmeter`) and GHCR (`ghcr.io/qainsights/jmeter`).
 
 Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `5`. Pin a full version such as `qainsights/jmeter:5.6.3` in CI.
 
