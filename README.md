@@ -130,6 +130,5 @@ The [`distributed/`](distributed) folder has a Docker Compose setup with one con
 
 The [`kubernetes/`](kubernetes) folder has Kustomize manifests that run a controller Job against a StatefulSet of workers. See [kubernetes/README.md](kubernetes/README.md).
 
-||||||| 3fda207
 # 💻 Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
