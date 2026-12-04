@@ -43,6 +43,34 @@ docker run --rm -v "${PWD}:/jmeter" qainsights/jmeter -n -t test.jmx -l results.
 
 On Linux, if your user ID is not 1000, add `--user "$(id -u):$(id -g)"` so the container can write results to the mounted folder.
 
+## 🔄 Switching from justb4/jmeter
+
+`justb4/jmeter` has not been updated since September 2022. This image accepts the same `docker run` arguments, the same `/plugins` folder and the same `JVM_XMS`, `JVM_XMX` and `JVM_XMN` variables, so most pipelines only need a new image name:
+
+```diff
+- docker run --rm -v "$PWD":/tests justb4/jmeter -n -t /tests/test.jmx -l /tests/results.jtl
++ docker run --rm -v "$PWD":/tests qainsights/jmeter:5.6.3 -n -t /tests/test.jmx -l /tests/results.jtl
+```
+
+| | `justb4/jmeter` | `qainsights/jmeter` |
+| --- | --- | --- |
+| JMeter | 5.5 | 5.6.3 |
+| Java | 8 | 21 LTS (Nashorn included for JavaScript JSR223) |
+| Platforms | amd64 | amd64, arm64 |
+| Arguments | Passed to `jmeter` | Passed to `jmeter` |
+| Exit code | JMeter's | JMeter's |
+| Plugin JARs | Copied from `/plugins` (`JMETER_CUSTOM_PLUGINS_FOLDER`) | Same, or `JMETER_PLUGINS=<ids>` |
+| Heap | `JVM_XMS`, `JVM_XMX`, `JVM_XMN` in MB; defaults to 80% of free memory | Same variables, or `HEAP`; defaults to JMeter's 1 GB |
+| User | root | `jmeter`, UID 1000 |
+| Working directory | `/opt/apache-jmeter-5.5` | `/jmeter` |
+| Time zone | `TZ`, default `Europe/Amsterdam` | `TZ`, default UTC |
+
+Check these when you switch:
+
+- On Linux, add `--user "$(id -u):$(id -g)"` so the non-root container can write results to the mounted folder.
+- Relative paths now resolve against `/jmeter`, not the JMeter home folder. Mount your plans at `/jmeter`, or keep using absolute paths such as `/tests/test.jmx`.
+- Set `JVM_XMX` (or `HEAP`) explicitly if you relied on the automatic 80% heap.
+
 ## 🎉 Image Size
 
 Compressed sizes reported by Docker Hub (December 2026):

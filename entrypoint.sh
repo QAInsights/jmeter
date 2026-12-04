@@ -11,6 +11,21 @@ if [ -n "${JMETER_PLUGINS}" ]; then
     done
 fi
 
+# justb4/jmeter compatibility: copy plugin JARs from a mounted folder.
+PLUGINS_FOLDER="${JMETER_CUSTOM_PLUGINS_FOLDER:-/plugins}"
+if [ -d "${PLUGINS_FOLDER}" ]; then
+    for jar in "${PLUGINS_FOLDER}"/*.jar; do
+        [ -f "${jar}" ] || continue
+        cp "${jar}" "${JMETER_HOME}/lib/ext/" || exit 1
+    done
+fi
+
+# justb4/jmeter compatibility: JVM_XMS, JVM_XMX and JVM_XMN in MB set the heap unless HEAP is set.
+if [ -z "${HEAP}" ] && [ -n "${JVM_XMS}${JVM_XMX}${JVM_XMN}" ]; then
+    HEAP="${JVM_XMS:+-Xms${JVM_XMS}m} ${JVM_XMX:+-Xmx${JVM_XMX}m} ${JVM_XMN:+-Xmn${JVM_XMN}m}"
+    export HEAP
+fi
+
 echo "Execution is being started"
 echo "**************************"
 jmeter "$@"
