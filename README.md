@@ -102,13 +102,33 @@ The script supports the following options:
 
 ### 📦 Installing JMeter plugins
 
-In Dockerfile, add the required JMeter plugins to install in a comma separated values as shown below.
+Set `JMETER_PLUGINS` to a comma-separated list of [Plugins Manager](https://jmeter-plugins.org/wiki/PluginsManager/) IDs. The container installs them before the test starts, so no rebuild is needed. Add `=version` to pin a version.
 
 ```bash
-ARG JMETER_PLUGINS="jpgc-udp=0.4,jpgc-dummy"
+docker run --rm -e JMETER_PLUGINS="jpgc-casutg,jpgc-dummy=0.4" -v "$PWD":/jmeter qainsights/jmeter -n -t test.jmx -l results.jtl
 ```
 
-To install specific version add `=` to specify the version, else the latest version will be installed.
+The container exits with code 1 if a plugin cannot be installed. Runtime installs download on every start; to bake plugins into your own image, build with the `JMETER_PLUGINS` build argument instead:
+
+```bash
+docker build --build-arg JMETER_PLUGINS="jpgc-udp=0.4,jpgc-dummy" -t my-jmeter .
+```
+
+### 🧠 Heap and JVM options
+
+The `jmeter` launcher reads `HEAP` and `JVM_ARGS` from the environment. The default heap is `-Xms1g -Xmx1g -XX:MaxMetaspaceSize=256m`.
+
+```bash
+docker run --rm -e HEAP="-Xms2g -Xmx2g" -e JVM_ARGS="-Duser.timezone=UTC" -v "$PWD":/jmeter qainsights/jmeter -n -t test.jmx -l results.jtl
+```
+
+### 📊 HTML report
+
+Add `-e -o <folder>` to generate the dashboard after the run, and `-f` to overwrite results from a previous run:
+
+```bash
+docker run --rm -v "$PWD":/jmeter qainsights/jmeter -n -t test.jmx -l results.jtl -f -e -o report
+```
 
 ### 🔧 Optimizing Image Size
 

@@ -42,7 +42,11 @@ RUN chmod +x /jmeter-plugin-install.sh /cleanup.sh \
     && rm -rf ${JMETER_HOME}/docs \
     && rm -rf ${JMETER_HOME}/printable_docs \
     # Remove temporary files and caches
-    && rm -rf /tmp/* /var/cache/apk/*
+    && rm -rf /tmp/* /var/cache/apk/* \
+    # Group 0 gets owner permissions, and the plugin folders are writable by any UID,
+    # so JMETER_PLUGINS can install at runtime under --user "$(id -u):$(id -g)" too
+    && chmod -R g=u ${JMETER_HOME} \
+    && chmod a+w ${JMETER_HOME}/bin ${JMETER_HOME}/lib ${JMETER_HOME}/lib/ext
 
 # Start with a clean Alpine base for the final image
 # This base image supports multiple architectures including amd64 and arm64
@@ -63,8 +67,11 @@ ENV JMETER_HOME="/opt/apache/apache-jmeter-${JMETER_VERSION}"
 ENV JMETER_BIN="${JMETER_HOME}/bin"
 ENV PATH="$PATH:$JMETER_BIN"
 
+ARG JMETER_UID=1000
+ARG JMETER_GID=1000
+
 # Copy only the necessary JMeter files from the builder stage
-COPY --from=builder ${JMETER_HOME} ${JMETER_HOME}
+COPY --from=builder --chown=${JMETER_UID}:0 ${JMETER_HOME} ${JMETER_HOME}
 
 # Copy entrypoint script
 COPY entrypoint.sh /entrypoint.sh
@@ -75,8 +82,6 @@ WORKDIR /jmeter
 
 # Create user 'jmeter' with a fixed UID/GID. /jmeter is also group-0 writable
 # so arbitrary UIDs (OpenShift, --user "$(id -u):0") can write results.
-ARG JMETER_UID=1000
-ARG JMETER_GID=1000
 RUN addgroup -g ${JMETER_GID} jmeter \
     && adduser -D -u ${JMETER_UID} -G jmeter jmeter \
     && chown -R ${JMETER_UID}:0 /jmeter \
