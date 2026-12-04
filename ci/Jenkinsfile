@@ -11,7 +11,7 @@ pipeline {
             steps {
                 sh 'jmeter -n -t tests/test.jmx -l results.jtl -f -e -o report'
                 // JMeter exits 0 even when samples fail; fail the build if any sample failed or none ran.
-                sh '''awk -F: '/"sampleCount"/ && !seen { samples = $2 + 0; seen = 1 } /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json'''
+                sh '''awk -F':' '/"sampleCount"/ && !seen { samples = $2 + 0; seen = 1 } /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json'''
             }
         }
     }
