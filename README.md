@@ -118,7 +118,7 @@ Tags follow the JMeter version in the Dockerfile: `latest`, `5.6.3`, `5.6` and `
 
 Pull requests run the build and smoke test without pushing. Publishing to Docker Hub needs the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets; without them, the workflow pushes to GHCR only.
 
-### 🌐 Distributed Mode
+## 🌐 Distributed Mode
 
 The [`distributed/`](distributed) folder has a Docker Compose setup with one controller and two workers. See [distributed/README.md](distributed/README.md).
 
