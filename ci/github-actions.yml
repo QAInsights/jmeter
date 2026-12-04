@@ -19,9 +19,9 @@ jobs:
           qainsights/jmeter:5.6.3
           -n -t tests/test.jmx -l results.jtl -f -e -o report
 
-      # JMeter exits 0 even when samples fail; fail the job if any sample failed.
+      # JMeter exits 0 even when samples fail; fail the job if any sample failed or none ran.
       - name: Check for failed samples
-        run: awk -F, 'NR > 1 && $8 == "false" { failed++ } END { print failed + 0, "failed samples"; exit failed > 0 }' results.jtl
+        run: awk -F: '/"sampleCount"/ && !seen { samples = $2 + 0; seen = 1 } /"errorCount"/ { errors = $2 + 0; exit } END { print samples + 0, "samples,", errors + 0, "errors"; exit (samples == 0 || errors > 0) }' report/statistics.json
 
       - name: Upload report
         if: always()
