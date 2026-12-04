@@ -9,7 +9,7 @@ Copy-paste pipelines that run a JMeter test plan with `qainsights/jmeter:5.6.3`,
 | Azure DevOps | [`azure-pipelines.yml`](azure-pipelines.yml) | `azure-pipelines.yml` |
 | Jenkins | [`Jenkinsfile`](Jenkinsfile) | `Jenkinsfile` (needs the Docker Pipeline plugin) |
 
-All templates expect the plan at `tests/test.jmx`; change the `-t` path to match your repository.
+All templates expect the plan at `tests/test.jmx`; change the `-t` path to match your repository. The Azure template writes everything to `out/` and publishes it as a single `jmeter-results` artifact.
 
 ## How failures are detected
 
