@@ -70,7 +70,7 @@ Check these when you switch:
 - On Linux, add `--user "$(id -u):$(id -g)"` so the non-root container can write results to the mounted folder.
 - Relative paths now resolve against `/jmeter`, not the JMeter home folder. Mount your plans at `/jmeter`, or keep using absolute paths such as `/tests/test.jmx`.
 - Set `JVM_XMX` (or `HEAP`) explicitly if you relied on the automatic 80% heap.
-- The image has no JavaScript engine (Java 15+ dropped Nashorn). Switch JSR223 elements from `javascript` to `groovy`, which ships with JMeter and runs faster. If you must keep JavaScript, put `nashorn-core-15.7.jar` and the `asm-commons`, `asm-tree` and `asm-util` JARs matching JMeter's `asm` version (9.6 in JMeter 5.6.3) in your `/plugins` folder.
+- The image has no JavaScript engine (Java 15+ dropped Nashorn). Switch JSR223 elements from `javascript` to `groovy`, which ships with JMeter and runs faster. `${__javaScript()}` and If Controller JavaScript conditions fall back to JMeter's bundled Rhino, which handles plain expressions but not Nashorn-only calls such as `Java.type`; use `${__groovy()}` or `${__jexl3()}` instead. If you must keep JavaScript, put `nashorn-core-15.7.jar` and the `asm-commons`, `asm-tree` and `asm-util` JARs matching JMeter's `asm` version (9.6 in JMeter 5.6.3) in your `/plugins` folder.
 
 ## 🎉 Image Size
 
