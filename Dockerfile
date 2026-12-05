@@ -20,7 +20,6 @@ ARG JMETER_VERSION
 # Set build arguments for cmdrunner version, and plugin manager version
 ARG JMETER_CMD_RUNNER_VERSION="2.3"
 ARG JMETER_PLUGIN_MANAGER_VERSION="2.0"
-ARG NASHORN_VERSION="15.7"
 
 # Set build argument for JMeter plugins to be installed
 ARG JMETER_PLUGINS="jpgc-udp=0.4"
