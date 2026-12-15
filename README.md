@@ -9,6 +9,8 @@
 
 This repository contains a Dockerfile for a lightweight Apache JMeter image. The Dockerfile is designed to be small and efficient, while still providing the full functionality of Apache JMeter.
 
+If you author test plans in the desktop JMeter GUI before running them in Docker, try [Feather Wand Free](https://jmeter.ai/feather-wand-free/). It's a JMeter AI plugin with no API key needed to start. See [Feather Wand on GitHub](https://github.com/QAInsights/jmeter-ai) for installation and docs.
+
 ## ✨ Features
 
 - Based on the small and secure Alpine Linux image.
